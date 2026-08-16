@@ -1,0 +1,5 @@
+Componente	Nodo1		Nodo2		Valor		Prefijo
+R1		1		2		10		k	
+R2		2		0		5		k	
+R3		2		0		1		k
+V1		1		0		5		1
