@@ -357,6 +357,12 @@ Voltaje R4: -2.5000 Volts     con corriente -0.062500 Amperes
 Voltaje R5: -1.5625 Volts     con corriente -0.062500 Amperes
 ```
 
+## Circuit Example
+
+The following circuit can be analyzed by the application:
+
+![Circuit Example](images/example/draw_example.png)
+
 ## Purpose
 
 This project was created to explore the relationship between **electrical circuit analysis, linear algebra, and software development**.
