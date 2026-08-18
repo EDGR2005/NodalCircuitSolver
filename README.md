@@ -32,8 +32,8 @@ simulacionCircuitoFinal/
 ├── GaussC/
 │   ├── VectorS.txt
 │   ├── prog.exe
-│   ├── resolverMatriz.cpp
-│   └── resolverMatriz.exe
+│   └──  resolverMatriz.cpp
+│   
 │
 ├── simulacioncircuito/
 │   ├── Componente.java
