@@ -67,7 +67,7 @@ int main() {
     int n, i, j;
     double matriz[TAM][TAM+1], VSolucion[TAM];
     //ruta de la matriz a resolver
-    FILE *archivo = fopen("C:\\Users\\Admin\\Desktop\\simulacionCircuito\\simulacionCircuito\\src\\txtTabla\\Matriz.txt", "r");;
+    FILE *archivo = fopen("src\\txtTabla\\Matriz.txt", "r");;
 
 
     if (!archivo) {
@@ -103,7 +103,7 @@ int main() {
         printf("El sistema no tiene solucion unica.\n");
     }
     //Escribir los resultados en otro archivio txt
-    FILE *archivo2 = fopen("C:\\Users\\Admin\\Desktop\\simulacionCircuito\\simulacionCircuito\\src\\GaussC\\VectorS.txt", "w");
+    FILE *archivo2 = fopen("src\\GaussC\\VectorS.txt", "w");
 	if (!archivo2) {
         printf("No se pudo abrir el archivo.\n");
         return 1;

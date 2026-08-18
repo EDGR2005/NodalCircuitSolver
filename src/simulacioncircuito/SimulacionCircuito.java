@@ -30,27 +30,35 @@ public class SimulacionCircuito {
         
         //Definimos ruta del archivo donde tenemos guradada la tabla de COmponenetes
         //String ruta = "C:\\Users\\Admin\\Documents\\NetBeansProjects\\simulacionCircuito\\src\\txtTabla\\entrada.txt";
-        String ruta = "C:\\Users\\Admin\\Desktop\\simulacionCircuito\\simulacionCircuito\\src\\txtTabla\\entrada.txt";
+        String ruta = "src/txtTabla/entrada.txt";;
 
         
         //Definimos una lista ligada de componentes
         List<Componente> componentes = new ArrayList();
         int resistencias=0;
+        int numFuentes = 0; //solo es fuentes voltaje
         
         try(BufferedReader br = new BufferedReader(new FileReader (ruta))){
             String linea;
             boolean primeraLinea = true;
             
             while((linea = br.readLine()) != null){
+               System.out.println("LINEA LEIDA: [" + linea + "]");
+
                 if(primeraLinea){
                     primeraLinea = false;
                     continue;
                 }
-                
-                //Dividimos por bloques, son dos tabulaciones
+
                 String[] partes = linea.trim().split("\\t\\t");
-                if(partes.length>=5){
+
+                System.out.println("Cantidad de partes: " + partes.length);
+
+                if(partes.length >= 5){
                     String nombre = partes[0];
+
+                    System.out.println("Procesando componente: " + nombre);
+
                     int nodo1 = Integer.parseInt(partes[1]);
                     int nodo2 = Integer.parseInt(partes[2]);
                     double valor = Double.parseDouble(partes[3]);
@@ -79,6 +87,8 @@ public class SimulacionCircuito {
                         //Añadios la fuente a la lista
                         componentes.add(currentFuente);
                         
+                        
+                        
                     }
                     if(nombre.charAt(0)=='I'){
                         FuenteCorriente currentFuenteI = new FuenteCorriente(nombre, nodo1, nodo2, valor, prefijo);
@@ -91,6 +101,7 @@ public class SimulacionCircuito {
             
             
             // Mostrar resultados
+            System.out.println("\n");
             for (Componente c : componentes) {
                 System.out.println(c.mostrarInfo());
                
@@ -102,12 +113,13 @@ public class SimulacionCircuito {
         
         //Encontramos el nodo mayor para saber el tamaño de la matriz, + el numero de fuentes de voltaje
         int maxNodo = 0;
-        int numFuentes = 0; //solo es fuentes voltaje
+        
 
         for (Componente c : componentes) {
             maxNodo = Math.max(maxNodo, Math.max(c.getNodo1(), c.getNodo2()));
             if (c instanceof FuenteVoltaje) {
                 numFuentes++;
+                
             }
         }
         
@@ -199,20 +211,23 @@ public class SimulacionCircuito {
             // Para todas las filas (nodos y fuentes)
 
             if (i < N) {
-                // Para los nodos: asumimos que no hay fuente de corriente,
-                // así que el valor del vector de resultados es cero
-                for(Componente c : componentes){
-                    if(c instanceof FuenteCorriente){
-                        if(c.getNodo1()==i+1){
+
+                matrizEntrada[i][a] = 0;
+
+                for (Componente c : componentes) {
+
+                    if (c instanceof FuenteCorriente) {
+
+                        if (c.getNodo1() == i + 1) {
                             matrizEntrada[i][a] += c.getValorReal();
                         }
-                        if(c.getNodo2()==i+1){
+
+                        if (c.getNodo2() == i + 1) {
                             matrizEntrada[i][a] -= c.getValorReal();
                         }
-                    }else{
-                        matrizEntrada[i][a] = 0;
                     }
                 }
+
                 
 
             } else {
@@ -240,7 +255,7 @@ public class SimulacionCircuito {
     
 
         
-        //Moestramos la matriz
+        //Mostramos la matriz
         System.out.println("\n\nMatriz resultante:");
         for (int i = 0; i < matrizEntrada.length; i++) {
             for (int j = 0; j < matrizEntrada[i].length; j++) {
@@ -253,7 +268,7 @@ public class SimulacionCircuito {
        //LA MATRIZ QUE VAS A USAR PARA EL GAUSS JORDAN, es matrizEntrada
 
         // Escribimos la matriz en un archivo de texto
-    String rutaMatriz = "C:\\Users\\Admin\\Desktop\\simulacionCircuito\\simulacionCircuito\\src\\txtTabla\\Matriz.txt"; //Ruta del archivo creado con la matriz aumentada
+    String rutaMatriz = "src\\txtTabla\\Matriz.txt"; //Ruta del archivo creado con la matriz aumentada
     try (BufferedWriter bw = new BufferedWriter(new FileWriter(rutaMatriz))) {
         bw.write(matrizEntrada.length + "\n");
         for (int i = 0; i < matrizEntrada.length; i++) {
@@ -273,7 +288,7 @@ public class SimulacionCircuito {
     //EJECUTAMOS EN PROGRAMA DE C++ QUE CALCULA LA SUMATORIA
         try {
             // Ruta completa del ejecutable
-            String rutaCpp = "C:\\Users\\Admin\\Desktop\\simulacionCircuito\\simulacionCircuito\\src\\GaussC\\resolverMatriz.exe";
+            String rutaCpp = "src\\GaussC\\prg.exe";
 
             // Puedes pasar argumentos también si es necesario
             ProcessBuilder builder = new ProcessBuilder(rutaCpp);
@@ -306,7 +321,7 @@ public class SimulacionCircuito {
     
     //Ahora retomammos el vector de solucion del sistema de ecuacione spara determinar el voltaje de cada resistencia
     
-    String archivo = "C:\\Users\\Admin\\Desktop\\simulacionCircuito\\simulacionCircuito\\src\\GaussC\\VectorS.txt";
+    String archivo = "src\\GaussC\\VectorS.txt";
     double[] resultados = new double[N+M];//arreglo de tamaño == total de componentes - fuentes corriente
         try (BufferedReader br = new BufferedReader(new FileReader(archivo))) {
             String linea;
@@ -332,7 +347,7 @@ public class SimulacionCircuito {
                 if(c instanceof Resistencia){
                     if(c.getNodo1()==i+1 && c.getNodo2()==i+2){
                         //Se añadio abs para obtener el valor al voltear el voltimetro, pero el valor real es sin abs
-                        c.setVoltaje(abs(resultados[i]-resultados[i+1]));
+                        c.setVoltaje(resultados[i]-resultados[i+1]);
                     }else{
                         if(c.getNodo1()==i+1 && c.getNodo2()==0){
                             c.setVoltaje(resultados[i]);
@@ -379,10 +394,7 @@ public class SimulacionCircuito {
 
    
     }
-    
-    
-     
-    
+
 }
 
 
